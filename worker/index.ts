@@ -3,9 +3,11 @@
 import { CONTACT_PATH } from "../src/scripts/contact-api";
 import { SECURITY_HEADERS } from "../src/security-headers";
 import { handleContact, type ContactEnv } from "./contact";
+import { viaBinding, type SendEmailBinding } from "./send-email";
 
 export interface Env extends ContactEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
+  NOTIFY: SendEmailBinding;
 }
 
 function withSecurityHeaders(res: Response): Response {
@@ -17,7 +19,7 @@ function withSecurityHeaders(res: Response): Response {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const res = pathname === CONTACT_PATH ? await handleContact(request, env) : await env.ASSETS.fetch(request);
+    const res = pathname === CONTACT_PATH ? await handleContact(request, env, viaBinding(env.NOTIFY)) : await env.ASSETS.fetch(request);
     return withSecurityHeaders(res);
   },
 };

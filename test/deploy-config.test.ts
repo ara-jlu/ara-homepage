@@ -28,6 +28,14 @@ describe("wrangler の設定", () => {
     expect(mainTf).toMatch(/previews_enabled\s*=\s*false/);
   });
 
+  it("send_email の束ね NOTIFY を持ち、宛先を書かず（宛先は秘密 NOTIFY_TO）、Worker の Env と名前が一致する", () => {
+    const block = wrangler.match(/"send_email"\s*:\s*\[([^\]]*)\]/)?.[1];
+    expect(block).toBeDefined();
+    expect(block).toMatch(/"name"\s*:\s*"NOTIFY"/);
+    expect(block).not.toMatch(/destination_address|allowed_destination_addresses/);
+    expect(read("worker/index.ts")).toMatch(/\bNOTIFY\s*:/);
+  });
+
   it("invocation log を止める（Terraform と同じ値）", () => {
     expect(wrangler).toContain('"invocation_logs": false');
     expect(mainTf).toMatch(/invocation_logs\s*=\s*false/);
