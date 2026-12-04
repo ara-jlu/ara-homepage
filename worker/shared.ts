@@ -22,3 +22,7 @@ export async function readCapped(request: Request, maxBytes: number): Promise<st
   }
   return new TextDecoder().decode(bytes);
 }
+
+// 件名と1行の欄から除く文字: 制御文字・書式文字（ゼロ幅・方向指定）・行区切りと段落区切り。
+const LINE_STRIP = /[\p{C}\p{Zl}\p{Zp}]/gu;
+export const oneLine = (value: string): string => value.replace(LINE_STRIP, "");

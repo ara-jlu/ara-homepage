@@ -10,6 +10,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  // 宛先を書かず、Email Routing で確認済みの宛先なら送れる形にする。宛先は秘密 NOTIFY_TO（~/Joifup/notes/document/044-joifup-site-build-spec.md の 2026-12-04 の追記、fde の notes/document/172-contact-to-cloudflare-email-sending-spec 判断1）。
+  "send_email": [{ "name": "NOTIFY" }],
   // observability は wrangler が deploy のたびに書き直すので、ここと infra/main.tf に同じ値を書く（食い違うと terraform plan に差分が出続ける）。
   // invocation log はリクエストの詳細（IP を含みうる）を残すので止める。
   "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "invocation_logs": false } },

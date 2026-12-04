@@ -5,7 +5,7 @@
 ## 作り
 
 - Astro で作った静的なサイトを、Cloudflare Workers の静的なアセットとして配っています。動きと装飾は素の CSS と TypeScript で書いています。
-- `/api/contact` だけを Worker が受け、Turnstile で確認してから Resend でメールを送ります。問い合わせの内容は保存しません。
+- `/api/contact` だけを Worker が受け、Turnstile で確認してから Cloudflare の send_email でメールを送ります。問い合わせの内容は保存しません。
 
 | 場所 | 中身 |
 | --- | --- |
