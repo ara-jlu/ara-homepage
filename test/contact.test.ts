@@ -171,7 +171,7 @@ describe("送るメール", () => {
     await worker.fetch(post(valid), env());
     const m = mime();
     expect(decodeWords(m.header("From"))).toBe("サイトの相談フォーム <form@joifup.com>");
-    expect(m.header("To")).toBe("<contact@joifup.com>");
+    expect(m.header("To")).toBe("<arai@joifup.com>");
     expect(m.header("Reply-To")).toBe("<taro@example.co.jp>");
     expect(subject()).toBe("サイトからの相談（業務の自動化のご相談）: 田中 太郎");
     expect(m.header("Content-Type")).toBe("text/plain; charset=UTF-8");
