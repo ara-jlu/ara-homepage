@@ -13,7 +13,7 @@ export interface Inquiry {
 export const FROM_ADDRESS = "form@joifup.com";
 export const FROM_NAME = "サイトの相談フォーム";
 // 本文の To: は受信したアドレスにする。Gmail の「受信したアドレスから返信」で、返信の差出人が自動でこのアドレスになるため。届け先（EmailMessage の to）は秘密 NOTIFY_TO。
-export const HEADER_TO = "contact@joifup.com";
+export const HEADER_TO = "arai@joifup.com";
 
 function base64(text: string): string {
   let binary = "";
