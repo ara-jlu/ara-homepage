@@ -55,14 +55,14 @@ const visible = (page: Page, sel: string) =>
 async function readable(page: Page) {
   expect(await visible(page, "#headline")).toBe(true);
   expect(await visible(page, "#win")).toBe(true);
-  for (const id of ["works", "writing", "about"]) {
+  for (const id of ["work", "projects", "writing", "about"]) {
     expect(await page.$eval(`#${id} .mask > span`, (el) => getComputedStyle(el).transform)).toBe("none");
   }
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   // 横に流れる展示の全部のパネルが、画面の幅の中に縦に並ぶ
   const boxes = await page.$$eval("#htrack > .panel", (els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));
-  expect(boxes.length).toBe(5);
+  expect(boxes.length).toBe(4);
   for (const b of boxes) {
     expect(b.left).toBeGreaterThanOrEqual(0);
     expect(b.right).toBeLessThanOrEqual(1440);
@@ -70,7 +70,7 @@ async function readable(page: Page) {
 }
 
 describe("JS が無い・失敗したとき", () => {
-  it("JS を切っても、見出し・窓・各節が見え、下までスクロールでき、WORKS の全部が見える", async () => {
+  it("JS を切っても、見出し・窓・各節が見え、下までスクロールでき、作ったものの全部が見える", async () => {
     const page = await open({ js: false });
     await readable(page);
   });
@@ -81,7 +81,7 @@ describe("JS が無い・失敗したとき", () => {
     await readable(page);
   });
 
-  it("本体のスクリプトが4秒の戻しより後に動いても、縦に積んだ WORKS が後ろの節に重ならず、ヒーローは静的なまま", async () => {
+  it("本体のスクリプトが4秒の戻しより後に動いても、縦に積んだ作ったものの展示が後ろの節に重ならず、ヒーローは静的なまま", async () => {
     const page = await open({ before: (p) => p.route(/\/_astro\/.*\.js$/, (r) => delay(5500).then(() => r.continue())) });
     await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"), null, { timeout: 12_000 });
     expect(await page.evaluate(() => document.documentElement.classList.contains("js"))).toBe(false);
@@ -174,7 +174,7 @@ describe("JS が動くとき", () => {
 });
 
 describe("動きを減らす設定", () => {
-  it("幕を出さず、WORKS の盤面のカードと流れの図が見える", async () => {
+  it("幕を出さず、作ったものの盤面のカードと流れの図が見える", async () => {
     const page = await open({ reduce: true });
     await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
     expect(await page.$("#boot")).toBeNull();
@@ -243,6 +243,15 @@ describe("横のはみ出しとスクロール", () => {
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     });
   }
+});
+
+describe("頼めることの節", () => {
+  it("システム開発の「相談する」を押すと、問い合わせの種類が開発のご依頼になる", async () => {
+    const page = await open();
+    await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
+    await page.$eval('#work a[data-kind="development"]', (a) => (a as HTMLAnchorElement).click());
+    expect(await page.$eval('#contact-form input[name="kind"]:checked', (el) => (el as HTMLInputElement).value)).toBe("development");
+  });
 });
 
 describe("カーソル", () => {

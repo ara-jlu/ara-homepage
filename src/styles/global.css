@@ -150,8 +150,11 @@ section{position:relative;padding:clamp(110px,14vw,190px) clamp(16px,4vw,48px)}
 .card .go{position:relative;display:inline-flex;gap:10px;align-items:center;margin-top:auto;padding-top:26px;font-family:var(--mono);font-size:13px;color:var(--ink);align-self:flex-start}
 .card .go b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);transition:background .3s,color .3s,transform .3s}
 .card:hover .go b{background:var(--ink);color:var(--paper);transform:rotate(-45deg)}
+.card .for{position:relative;font-family:var(--mono);font-size:12px;color:var(--muted);margin:-4px 0 10px}
+.wnote{margin-top:28px;color:var(--ink-2);font-size:15px}
+.wnote a{display:inline-block;margin-left:10px;font-family:var(--mono);font-size:13px;color:var(--ink);border-bottom:1px solid currentColor}
 
-/* works: pinned horizontal */
+/* projects: pinned horizontal */
 .hwrap{position:relative;padding:0}
 .hpin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .hhead{padding:0 clamp(16px,4vw,48px);max-width:1180px;margin:0 auto 34px;width:100%}

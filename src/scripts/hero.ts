@@ -13,7 +13,7 @@ const script: Step[] = [
   { t: "motto" },
   { t: "big", s: "人生を楽しみ、<em>一歩上へ</em>。" },
   { t: "cmd", s: "ls" },
-  { t: "out", s: '<span class="hl">work/</span>    事務作業を仕組みで減らす事業\n<span class="hl">joifup/</span>  自分で毎日使っている記録のアプリ\n<span class="hl">blog/</span>    Notion で書いて静的に配信するブログ\n<span class="hl">writing/</span> ブログ・X・Zenn での発信' },
+  { t: "out", s: '<span class="hl">work/</span>     頼めること\n<span class="hl">projects/</span> 作ったもの\n<span class="hl">writing/</span>  ブログ・X・Zenn での発信' },
 ];
 
 const GL = "!<>-_\\/[]{}—=+*^?#01";

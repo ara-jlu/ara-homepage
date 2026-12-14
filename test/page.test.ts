@@ -47,7 +47,7 @@ describe("ビルドの CSS", () => {
 
 describe("ページの骨格", () => {
   it("全部の節がある", () => {
-    for (const id of ["top", "works", "writing", "about", "contact"]) expect(built.querySelector(`#${id}`)).not.toBeNull();
+    for (const id of ["top", "work", "projects", "writing", "about", "contact"]) expect(built.querySelector(`#${id}`)).not.toBeNull();
   });
 
   it("h1 はちょうど1つで、軸の見出し", () => {
@@ -82,6 +82,38 @@ describe("ページの骨格", () => {
     expect(meta("og:image")).toBe("https://joifup.com/og.png");
     expect(meta("twitter:card")).toBe("summary_large_image");
     expect(built.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://joifup.com/");
+    const DESC = "IT エンジニア、アラのサイト。業務の自動化と、ホームページの制作・保守を受け付けています。システムの開発などのご相談もどうぞ。作ったものと書いたものも載せています。";
+    expect(meta("description")).toBe(DESC);
+    expect(meta("og:description")).toBe(DESC);
+  });
+});
+
+describe("頼めることと作ったもの", () => {
+  it("WORK のカードは2枚で、事業のサイトへ向く", () => {
+    const cards = built.querySelectorAll("#work .svc > a.card");
+    expect(cards.map((a) => a.getAttribute("href"))).toEqual(["https://fde.joifup.com", "https://web.joifup.com"]);
+    expect(cards.map((a) => norm(a.querySelector("h3")!.text))).toEqual(["業務の自動化", "ホームページ制作と保守"]);
+  });
+
+  it("システム開発は1行で、開発のご依頼を選ぶ問い合わせへのリンク", () => {
+    const a = built.querySelector('#work a[data-kind="development"]')!;
+    expect(a.getAttribute("href")).toBe("#contact");
+  });
+
+  it("PROJECTS は3枚と「全部見る」で、全部見るは /projects へ", () => {
+    expect(built.querySelectorAll("#projects #htrack > .panel").filter((p) => !p.classList.contains("end")).map((p) => norm(p.querySelector("h3")!.text))).toEqual(["Joifup Blog", "joifup.com", "Joifup"]);
+    expect(built.querySelector("#projects .panel.end a")!.getAttribute("href")).toBe("/projects");
+    expect(norm(built.querySelector("#hnum")!.text)).toBe("01 / 04");
+  });
+
+  it("ナビは work・projects・writing・about・contact で、ロゴはページの先頭へ", () => {
+    expect(built.querySelectorAll(".nav ul a").map((a) => a.getAttribute("href"))).toEqual(["#work", "#projects", "#writing", "#about", "#contact"]);
+    expect(built.querySelector(".nav .logo")!.getAttribute("href")).toBe("#top");
+  });
+
+  it("ABOUT の名前はアラで、ROLE に2つの事業が入る", () => {
+    expect(norm(built.querySelector("#about h3")!.text)).toBe("アラ");
+    expect(built.querySelector("#about dd")!.text).toBe("Web エンジニア（約4年）／ 個人事業で業務の自動化とホームページ制作");
   });
 });
 
@@ -133,18 +165,18 @@ describe("モックとの突き合わせ", () => {
     "jo + if + up = joifup",
     "人生を楽しみ、一歩上へ。",
     "ara@joifup:~$ ls",
-    "work/ 事務作業を仕組みで減らす事業 joifup/ 自分で毎日使っている記録のアプリ blog/ Notion で書いて静的に配信するブログ writing/ ブログ・X・Zenn での発信",
+    "work/ 頼めること projects/ 作ったもの writing/ ブログ・X・Zenn での発信",
     "ara@joifup:~$",
   ];
 
   it("ヒーローの文言が打ち込み終わった後の形で静的にある", () => {
     const lines = built.querySelectorAll("#screen > .ln").map((l) => norm(l.text));
     expect(lines).toEqual(HERO);
-    for (const s of ["ara — engineer / AI", "事務作業を仕組みで減らす事業", "人生を楽しみ、<em>一歩上へ</em>。", "En<b>jo</b>y L<b>if</b>e, One Step <b>Up</b>."]) expect(mockSrc).toContain(s);
+    for (const s of ["ara — engineer / AI", "頼めること", "人生を楽しみ、<em>一歩上へ</em>。", "En<b>jo</b>y L<b>if</b>e, One Step <b>Up</b>."]) expect(mockSrc).toContain(s);
   });
 
   it("ヒーローの ls の出力が改行つきのまま出力にある（compressHTML: false の番人）", () => {
-    expect(read("dist-test/index.html")).toContain('事務作業を仕組みで減らす事業\n<span class="hl">joifup/</span>');
+    expect(read("dist-test/index.html")).toContain('頼めること\n<span class="hl">projects/</span>');
   });
 
   it("流れる帯の文言がモックの配列と同じで、静的にある", () => {
