@@ -56,9 +56,12 @@ describe("ページの骨格", () => {
     expect(norm(h1[0].text)).toBe("人生を楽しみ、一歩上へ。");
   });
 
-  it("src の無い script とインラインのイベントハンドラが無い", () => {
-    for (const s of built.querySelectorAll("script")) expect(s.getAttribute("src")).toBeTruthy();
-    expect(read("dist-test/index.html")).not.toMatch(/\son[a-z]+\s*=/i);
+  it("どのページにも src の無い script とインラインのイベントハンドラが無い（CSP の script-src 'self' で止まるため）", () => {
+    for (const f of readdirSync(resolve(ROOT, "dist-test")).filter((n) => n.endsWith(".html"))) {
+      const html = read(`dist-test/${f}`);
+      for (const s of parse(html).querySelectorAll("script")) expect(s.getAttribute("src"), f).toBeTruthy();
+      expect(html, f).not.toMatch(/\son[a-z]+\s*=/i);
+    }
   });
 
   it("問い合わせの送信ボタンは、JS が使えるようにするまで押せない（JS が無いと静的なアセットへ POST されて内容が消えるため）", () => {

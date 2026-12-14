@@ -11,5 +11,6 @@ export default defineConfig({
   outDir: process.env.ASTRO_OUT_DIR ?? "./dist",
   // 既定の CSS の圧縮（Lightning CSS）は、backdrop-filter と -webkit-backdrop-filter が並ぶと -webkit- の方だけを残す。
   // Chromium は接頭辞の無い方しか読まないので、すりガラスのぼかしが消えて透けすぎる。esbuild の圧縮は両方を残す。
-  vite: { build: { cssMinify: "esbuild" } },
+  // 小さなスクリプト（visit-beacon.ts）は既定では HTML に埋め込まれ、CSP の script-src 'self' で本番では動かない。埋め込みを止めて外部のファイルで出す（~/Joifup/notes/document/054-joifup-site-as-card-landing-design.md 8.）。
+  vite: { build: { cssMinify: "esbuild", assetsInlineLimit: 0 } },
 });

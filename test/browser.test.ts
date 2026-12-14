@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { SECURITY_HEADERS } from "../src/security-headers";
 import { serveDir } from "./support/serve";
 
 const DIST = resolve(import.meta.dirname, "../dist-test");
@@ -13,7 +14,7 @@ const errors: Error[] = [];
 
 beforeAll(async () => {
   browser = await chromium.launch();
-  site = await serveDir(DIST);
+  site = await serveDir(DIST, { "Content-Security-Policy": SECURITY_HEADERS["Content-Security-Policy"] });
 });
 afterEach(async () => {
   await Promise.all(contexts.splice(0).map((c) => c.close()));
@@ -286,6 +287,65 @@ describe("カーソル", () => {
     const page = await open({ reduce: true });
     await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
     expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("none");
+  });
+});
+
+describe("名刺から来た数を送る", () => {
+  const beacons = (page: Page) => {
+    const got: string[] = [];
+    page.on("request", (r) => {
+      if (new URL(r.url()).pathname === "/api/v") got.push(r.postData() ?? "");
+    });
+    return got;
+  };
+
+  it("/?r=card で開くと、本番と同じ CSP の下で /api/v に1回送る", async () => {
+    let got: string[] = [];
+    const page = await open({ path: "/?r=card", before: async (p) => void (got = beacons(p)) });
+    await page.waitForTimeout(1000);
+    expect(got).toEqual([JSON.stringify({ r: "card", path: "/" })]);
+  });
+
+  it("同じタブで読み直しても、2回目は送らない", async () => {
+    let got: string[] = [];
+    const page = await open({ path: "/?r=card", before: async (p) => void (got = beacons(p)) });
+    await page.waitForTimeout(800);
+    await page.reload();
+    await page.waitForTimeout(800);
+    expect(got).toHaveLength(1);
+  });
+
+  it("印が無ければ送らない", async () => {
+    let got: string[] = [];
+    const page = await open({ path: "/", before: async (p) => void (got = beacons(p)) });
+    await page.waitForTimeout(800);
+    expect(got).toEqual([]);
+  });
+
+  it("/projects?r=card でも送る", async () => {
+    let got: string[] = [];
+    const page = await open({ path: "/projects?r=card", before: async (p) => void (got = beacons(p)) });
+    await page.waitForTimeout(800);
+    expect(got).toEqual([JSON.stringify({ r: "card", path: "/projects" })]);
+  });
+
+  it("演出の本体（main.ts）だけが動かなくても送る", async () => {
+    let got: string[] = [];
+    const page = await open({
+      path: "/?r=card",
+      before: async (p) => {
+        got = beacons(p);
+        // 送る側（visit-beacon の本体と、それを読み込むだけの小さな入口）は通し、演出の本体だけを止める
+        await p.route(/\/_astro\/.*\.js$/, async (r) => {
+          const res = await r.fetch();
+          const body = await res.text();
+          if (body.includes("sendBeacon") || body.includes("visit-beacon")) await r.fulfill({ response: res, body });
+          else await r.fulfill({ status: 404, body: "" });
+        });
+      },
+    });
+    await page.waitForTimeout(1000);
+    expect(got).toHaveLength(1);
   });
 });
 
