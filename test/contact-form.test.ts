@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { errorMessage, whenTurnstile } from "../src/scripts/contact-form";
+import { bindKindLinks, errorMessage, whenTurnstile } from "../src/scripts/contact-form";
 
 describe("送信の失敗の文言", () => {
   it.each([
@@ -54,5 +54,31 @@ describe("Turnstile の読み込みを待つ", () => {
     await vi.advanceTimersByTimeAsync(30_100);
     await expect(p).resolves.toBeNull();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("リンクから相談の種類を選ぶ", () => {
+  function fakeRoot(kind: string) {
+    const handlers: (() => void)[] = [];
+    const link = { dataset: { kind }, addEventListener: (_t: string, fn: () => void) => handlers.push(fn) };
+    const radios = ["automation", "web", "development", "other"].map((value) => ({ value, checked: value === "automation" }));
+    const root = {
+      querySelectorAll: (sel: string) => (sel === "a[data-kind]" ? [link] : sel === '#contact-form input[name="kind"]' ? radios : []),
+    };
+    return { root, radios, click: () => handlers.forEach((h) => h()) };
+  }
+
+  it("押すと、同じ値のラジオが選ばれる", () => {
+    const f = fakeRoot("development");
+    bindKindLinks(f.root as never);
+    f.click();
+    expect(f.radios.filter((r) => r.checked).map((r) => r.value)).toEqual(["development"]);
+  });
+
+  it("無い値なら、何も変えない", () => {
+    const f = fakeRoot("nope");
+    bindKindLinks(f.root as never);
+    f.click();
+    expect(f.radios.filter((r) => r.checked).map((r) => r.value)).toEqual(["automation"]);
   });
 });

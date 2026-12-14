@@ -202,6 +202,12 @@ describe("送るメール", () => {
     for (const line of head) if (!/^[A-Za-z-]+:/.test(line)) expect(line.startsWith(" ")).toBe(true);
   });
 
+  it("ホームページの相談の種類で送れて、件名にその種類が出る", async () => {
+    const res = await worker.fetch(post({ ...valid, kind: "web" }), env());
+    expect(res.status).toBe(200);
+    expect(subject()).toContain("ホームページの制作・保守のご相談");
+  });
+
   it("名前の改行と不可視の文字は件名と本文で取り除く", async () => {
     await worker.fetch(post({ ...valid, name: "田中\n太郎\u200b" }), env());
     expect(subject()).toBe("サイトからの相談（業務の自動化のご相談）: 田中太郎");
