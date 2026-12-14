@@ -25,11 +25,13 @@ afterAll(async () => {
 });
 
 // 外の通信（書体・Turnstile）は止めて、テストを手元だけで完結させる。
-async function open(opts: { js?: boolean; reduce?: boolean; blockMain?: boolean; width?: number; path?: string; before?: (page: Page) => Promise<unknown> } = {}): Promise<Page> {
+async function open(opts: { js?: boolean; reduce?: boolean; blockMain?: boolean; width?: number; height?: number; mobile?: boolean; path?: string; before?: (page: Page) => Promise<unknown> } = {}): Promise<Page> {
   const ctx = await browser.newContext({
     javaScriptEnabled: opts.js ?? true,
     reducedMotion: opts.reduce ? "reduce" : "no-preference",
-    viewport: { width: opts.width ?? 1440, height: 900 },
+    viewport: { width: opts.width ?? 1440, height: opts.height ?? 900 },
+    isMobile: opts.mobile ?? false,
+    hasTouch: opts.mobile ?? false,
   });
   contexts.push(ctx);
   const page = await ctx.newPage();
@@ -190,6 +192,75 @@ describe("404", () => {
     expect(errors.map((e) => e.message)).toEqual([]);
     expect(await page.evaluate(() => document.body.classList.contains("loading"))).toBe(false);
     expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
+  });
+});
+
+// 横に流れる展示の節は、Task 4 で id が変わるので class で探す。
+const pinnedTop = (page: Page) =>
+  page.evaluate(async () => {
+    const wrap = document.querySelector<HTMLElement>(".hwrap")!;
+    window.scrollTo(0, wrap.offsetTop + 600);
+    await new Promise((r) => setTimeout(r, 400));
+    return Math.round(document.getElementById("hpin")!.getBoundingClientRect().top);
+  });
+
+describe("横のはみ出しとスクロール", () => {
+  // 傾けて拡大した流れる帯が画面の幅を超え、スマホのブラウザがレイアウトの幅を広げていた（設計書 7.）
+  for (const width of [360, 390, 430]) {
+    it(`スマホの幅 ${width} で、下まで送ってもページが画面の幅を超えない`, async () => {
+      const page = await open({ mobile: true, width, height: 844 });
+      await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
+      const sizes = await page.evaluate(async () => {
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 30));
+        }
+        return { scroll: document.documentElement.scrollWidth, inner: window.innerWidth };
+      });
+      expect(sizes.inner).toBe(width);
+      expect(sizes.scroll).toBeLessThanOrEqual(width);
+    });
+  }
+
+  it("PC の幅で、作ったものの展示が画面の上に止まって横に送られる", async () => {
+    const page = await open({ width: 1440 });
+    await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
+    // 幕の間は body.loading の overflow:hidden で body 自体がスクロール容器になり sticky が効かないので、幕が上がるのを待つ
+    await page.waitForFunction(() => !document.body.classList.contains("loading"));
+    await page.waitForTimeout(800);
+    expect(await pinnedTop(page)).toBe(0);
+    expect(await page.$eval("#htrack", (el) => getComputedStyle(el).transform)).not.toBe("none");
+  });
+
+  for (const mobile of [false, true]) {
+    it(`読み込みの幕が出ている間は、ホイールで動かしてもスクロールしない（${mobile ? "スマホ" : "PC"}）`, async () => {
+      const page = await open({ mobile, width: mobile ? 390 : 1440, height: 844 });
+      await page.waitForSelector("body.loading");
+      await page.mouse.move(100, 100);
+      await page.mouse.wheel(0, 800);
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => document.body.classList.contains("loading"))).toBe(true);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    });
+  }
+});
+
+describe("カーソル", () => {
+  it("トップでは描くカーソルを使うので、本来のカーソルを隠す", async () => {
+    const page = await open();
+    await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
+    expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).toBe("none");
+  });
+
+  it("演出の無いページ（404）では本来のカーソルが出る", async () => {
+    const page = await open({ path: "/404" });
+    expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("none");
+  });
+
+  it("動きを減らす設定では、描くカーソルが出ないので本来のカーソルが出る", async () => {
+    const page = await open({ reduce: true });
+    await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
+    expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("none");
   });
 });
 
