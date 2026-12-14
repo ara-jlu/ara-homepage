@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PROJECTS, WORK } from "../src/data/projects";
 
@@ -6,6 +7,13 @@ describe("頼めること（WORK）", () => {
     expect(WORK.map((w) => w.name)).toEqual(["業務の自動化", "ホームページ制作と保守"]);
     expect(WORK.map((w) => w.link.href)).toEqual(["https://fde.joifup.com", "https://web.joifup.com"]);
     expect(WORK.every((w) => w.status === "受付中")).toBe(true);
+  });
+
+  it("カードの画像は public/ に実在し、代替テキストを持つ", () => {
+    for (const w of WORK) {
+      expect(existsSync(`public${w.image.src}`)).toBe(true);
+      expect(w.image.alt.length).toBeGreaterThan(0);
+    }
   });
 });
 

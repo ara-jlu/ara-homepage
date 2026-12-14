@@ -151,7 +151,6 @@ section{position:relative;padding:clamp(110px,14vw,190px) clamp(16px,4vw,48px)}
 .card:hover::before{opacity:1;animation:spin 3.2s linear infinite}
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes spin{to{--a:360deg}}
-.card .num{position:absolute;right:28px;top:18px;font-family:var(--mono);font-weight:800;font-size:96px;line-height:1;color:var(--soft);transform:translateZ(20px)}
 .tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink-2);background:var(--soft);border-radius:999px;padding:5px 13px;align-self:flex-start;position:relative}
 .tag i{width:7px;height:7px;border-radius:50%}
 .card h3{position:relative;font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:22px 0 14px;line-height:1.4;transform:translateZ(30px)}
@@ -159,6 +158,8 @@ section{position:relative;padding:clamp(110px,14vw,190px) clamp(16px,4vw,48px)}
 .card .go{position:relative;display:inline-flex;gap:10px;align-items:center;margin-top:auto;padding-top:26px;font-family:var(--mono);font-size:13px;color:var(--ink);align-self:flex-start}
 .card .go b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);transition:background .3s,color .3s,transform .3s}
 .card:hover .go b{background:var(--ink);color:var(--paper);transform:rotate(-45deg)}
+.card .wshot{display:block;border-radius:12px;border:1px solid var(--line);overflow:hidden;margin-bottom:20px;aspect-ratio:3268/1860}
+.card .wshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .card .for{position:relative;font-family:var(--mono);font-size:12px;color:var(--muted);margin:-4px 0 10px}
 .wnote{margin-top:28px;color:var(--ink-2);font-size:15px}
 .wnote a{display:inline-block;margin-left:10px;font-family:var(--mono);font-size:13px;color:var(--ink);border-bottom:1px solid currentColor}
@@ -420,7 +421,7 @@ footer{position:relative;font-family:var(--mono);font-size:12px;color:var(--crea
     <div class="svc">
       <a class="card tilt reveal d1" href="https://fde.joifup.com" target="_blank" rel="noopener" data-hot>
         <span class="glow"></span>
-        <span class="num">01</span>
+        <span class="wshot"><img src="img/fde.webp" alt="fde.joifup.com のトップページ" loading="lazy" width="3268" height="1860"></span>
         <span class="tag"><i style="background:var(--green)"></i>受付中</span>
         <h3>業務の自動化</h3>
         <p class="for">IT 担当がいない会社へ</p>
@@ -429,7 +430,7 @@ footer{position:relative;font-family:var(--mono);font-size:12px;color:var(--crea
       </a>
       <a class="card tilt reveal d2" href="https://web.joifup.com" target="_blank" rel="noopener" data-hot>
         <span class="glow"></span>
-        <span class="num">02</span>
+        <span class="wshot"><img src="img/web.webp" alt="web.joifup.com のトップページ" loading="lazy" width="3268" height="1860"></span>
         <span class="tag"><i style="background:var(--green)"></i>受付中</span>
         <h3>ホームページ制作と保守</h3>
         <p class="for">サイトが無い・古いお店や会社へ</p>
@@ -640,8 +641,8 @@ const script = [
   {t:'cmd', s:'echo $MOTTO'},
   {t:'motto'},
   {t:'big', s:'人生を楽しみ、<em>一歩上へ</em>。'},
-  {t:'cmd', s:'ls'},
-  {t:'out', s:'<span class="hl">work/</span>     頼めること\n<span class="hl">projects/</span> 作ったもの\n<span class="hl">writing/</span>  ブログ・X・Zenn での発信'},
+  {t:'cmd', s:'ls work/'},
+  {t:'out', s:'<span class="hl">業務の自動化/</span>\n転記や集計など、くり返しの手作業を自動に\n<span class="hl">ホームページ制作と保守/</span>\n制作から、公開後の更新と手直しまで'},
 ];
 const GL = '!<>-_\\/[]{}—=+*^?#01';
 function scramble(el, final, dur=700){

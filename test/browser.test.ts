@@ -244,6 +244,16 @@ describe("横のはみ出しとスクロール", () => {
     expect(m.scrollHeight).toBeLessThanOrEqual(m.clientHeight + 1);
   });
 
+  it("スマホの幅 360 で、ヒーローの ls work/ の出力の4行が折り返さない", async () => {
+    const page = await open({ mobile: true, width: 360, height: 844 });
+    await page.waitForSelector("#screen[data-typed]", { timeout: 20_000 });
+    const m = await page.evaluate(() => {
+      const ln = [...document.querySelectorAll<HTMLElement>("#screen .ln.out")].find((l) => l.textContent!.includes("業務の自動化/"))!;
+      return { h: ln.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(ln).lineHeight) };
+    });
+    expect(m.h).toBeLessThanOrEqual(m.lh * 4 + 1);
+  });
+
   for (const width of [360, 390, 430]) {
     it(`/projects もスマホの幅 ${width} で画面の幅を超えない`, async () => {
       const page = await open({ mobile: true, width, height: 844, path: "/projects" });

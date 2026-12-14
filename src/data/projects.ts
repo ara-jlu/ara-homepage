@@ -13,6 +13,8 @@ export interface WorkCard {
   target: string;
   body: string;
   link: Link;
+  // カードの上に出す、事業のサイトのトップページの画像
+  image: { src: string; alt: string };
 }
 
 export interface Project {
@@ -41,6 +43,7 @@ export const WORK: readonly WorkCard[] = [
     target: "IT 担当がいない会社へ",
     body: "転記や集計など、決まった手順のくり返しを、自動で動く仕組みにして減らします。どの作業を減らせるかは、いまのやり方を伺ってから一緒に決めます。",
     link: FDE,
+    image: { src: "/img/fde.webp", alt: "fde.joifup.com のトップページ" },
   },
   {
     slug: "web",
@@ -49,6 +52,7 @@ export const WORK: readonly WorkCard[] = [
     target: "サイトが無い・古いお店や会社へ",
     body: "所沢を拠点に、制作から公開後の更新と手直しまで、ひとりで受けています。作った本人が、公開したあとのご相談もそのまま受けます。",
     link: WEB,
+    image: { src: "/img/web.webp", alt: "web.joifup.com のトップページ" },
   },
 ];
 
@@ -107,7 +111,7 @@ export const PROJECTS: readonly Project[] = [
     name: "Chrome 拡張（7本）",
     status: "公開終了 · 2026年3〜11月",
     live: false,
-    body: "ブラウザでの作業を楽にする Chrome 拡張を作り、Chrome ウェブストアで公開していました。15言語に対応し、海外のユーザーにも使われました。",
+    body: "ブラウザでの作業を楽にする Chrome 拡張を作り、15言語に対応させて Chrome ウェブストアで公開していました。",
     tech: ["WXT", "React", "TypeScript", "Tailwind CSS", "Polar"],
     items: ["Cloud Env Marker", "TabFlow", "SubWatch", "ClipStash", "SEO Page Optimizer", "StylePeek", "AI Data Extractor"],
     top: false,

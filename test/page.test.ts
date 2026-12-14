@@ -96,6 +96,9 @@ describe("頼めることと作ったもの", () => {
     const cards = built.querySelectorAll("#work .svc > a.card");
     expect(cards.map((a) => a.getAttribute("href"))).toEqual(["https://fde.joifup.com", "https://web.joifup.com"]);
     expect(cards.map((a) => norm(a.querySelector("h3")!.text))).toEqual(["業務の自動化", "ホームページ制作と保守"]);
+    expect(cards.map((a) => a.querySelector("img")!.getAttribute("src"))).toEqual(["/img/fde.webp", "/img/web.webp"]);
+    for (const a of cards) expect(a.querySelector("img")!.getAttribute("alt")!.length).toBeGreaterThan(0);
+    expect(built.querySelectorAll("#work .num")).toHaveLength(0);
   });
 
   it("システム開発は1行で、開発のご依頼を選ぶ問い合わせへのリンク", () => {
@@ -167,19 +170,19 @@ describe("モックとの突き合わせ", () => {
     "Enjoy Life, One Step Up.",
     "jo + if + up = joifup",
     "人生を楽しみ、一歩上へ。",
-    "ara@joifup:~$ ls",
-    "work/ 頼めること projects/ 作ったもの writing/ ブログ・X・Zenn での発信",
+    "ara@joifup:~$ ls work/",
+    "業務の自動化/ 転記や集計など、くり返しの手作業を自動に ホームページ制作と保守/ 制作から、公開後の更新と手直しまで",
     "ara@joifup:~$",
   ];
 
   it("ヒーローの文言が打ち込み終わった後の形で静的にある", () => {
     const lines = built.querySelectorAll("#screen > .ln").map((l) => norm(l.text));
     expect(lines).toEqual(HERO);
-    for (const s of ["ara — engineer / AI", "頼めること", "人生を楽しみ、<em>一歩上へ</em>。", "En<b>jo</b>y L<b>if</b>e, One Step <b>Up</b>."]) expect(mockSrc).toContain(s);
+    for (const s of ["ara — engineer / AI", "転記や集計など、くり返しの手作業を自動に", "人生を楽しみ、<em>一歩上へ</em>。", "En<b>jo</b>y L<b>if</b>e, One Step <b>Up</b>."]) expect(mockSrc).toContain(s);
   });
 
   it("ヒーローの ls の出力が改行つきのまま出力にある（compressHTML: false の番人）", () => {
-    expect(read("dist-test/index.html")).toContain('頼めること\n<span class="hl">projects/</span>');
+    expect(read("dist-test/index.html")).toContain('転記や集計など、くり返しの手作業を自動に\n<span class="hl">ホームページ制作と保守/</span>');
   });
 
   it("流れる帯の文言がモックの配列と同じで、静的にある", () => {

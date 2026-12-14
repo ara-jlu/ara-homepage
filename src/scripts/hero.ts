@@ -12,8 +12,8 @@ const script: Step[] = [
   { t: "cmd", s: "echo $MOTTO" },
   { t: "motto" },
   { t: "big", s: "人生を楽しみ、<em>一歩上へ</em>。" },
-  { t: "cmd", s: "ls" },
-  { t: "out", s: '<span class="hl">work/</span>     頼めること\n<span class="hl">projects/</span> 作ったもの\n<span class="hl">writing/</span>  ブログ・X・Zenn での発信' },
+  { t: "cmd", s: "ls work/" },
+  { t: "out", s: '<span class="hl">業務の自動化/</span>\n転記や集計など、くり返しの手作業を自動に\n<span class="hl">ホームページ制作と保守/</span>\n制作から、公開後の更新と手直しまで' },
 ];
 
 const GL = "!<>-_\\/[]{}—=+*^?#01";

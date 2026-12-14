@@ -11,7 +11,7 @@ import { WORK } from "../data/projects";
       {WORK.map((w, i) => (
         <a class={`card tilt reveal d${i + 1}`} href={w.link.href} target="_blank" rel="noopener" data-hot>
           <span class="glow"></span>
-          <span class="num">{String(i + 1).padStart(2, "0")}</span>
+          <span class="wshot"><img src={w.image.src} alt={w.image.alt} loading="lazy" width="3268" height="1860"></span>
           <span class="tag"><i style="background:var(--green)"></i>{w.status}</span>
           <h3>{w.name}</h3>
           <p class="for">{w.target}</p>
