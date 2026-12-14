@@ -63,7 +63,7 @@ async function readable(page: Page) {
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   // 横に流れる展示の全部のパネルが、画面の幅の中に縦に並ぶ
   const boxes = await page.$$eval("#htrack > .panel", (els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));
-  expect(boxes.length).toBe(4);
+  expect(boxes.length).toBe(3);
   for (const b of boxes) {
     expect(b.left).toBeGreaterThanOrEqual(0);
     expect(b.right).toBeLessThanOrEqual(1440);
