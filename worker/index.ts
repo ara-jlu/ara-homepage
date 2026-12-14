@@ -1,11 +1,13 @@
-// /api/contact だけを受け、それ以外は静的なアセットに渡す。
+// /api/contact（問い合わせ）と /api/v（名刺から来た数）を受け、それ以外は静的なアセットに渡す。
 // アセットに当たらないパス（404）も Worker を通るので、Worker が返す応答にはここでセキュリティのヘッダを付ける。
 import { CONTACT_PATH } from "../src/scripts/contact-api";
+import { VISIT_PATH } from "../src/scripts/visit";
 import { SECURITY_HEADERS } from "../src/security-headers";
 import { handleContact, type ContactEnv } from "./contact";
 import { viaBinding, type SendEmailBinding } from "./send-email";
+import { handleVisit, type VisitEnv } from "./visit";
 
-export interface Env extends ContactEnv {
+export interface Env extends ContactEnv, VisitEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   NOTIFY: SendEmailBinding;
 }
@@ -19,7 +21,12 @@ function withSecurityHeaders(res: Response): Response {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const res = pathname === CONTACT_PATH ? await handleContact(request, env, viaBinding(env.NOTIFY)) : await env.ASSETS.fetch(request);
+    const res =
+      pathname === CONTACT_PATH
+        ? await handleContact(request, env, viaBinding(env.NOTIFY))
+        : pathname === VISIT_PATH
+          ? await handleVisit(request, env)
+          : await env.ASSETS.fetch(request);
     return withSecurityHeaders(res);
   },
 };

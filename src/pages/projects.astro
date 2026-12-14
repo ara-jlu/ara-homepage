@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { PROJECTS } from "../data/projects";
+---
+<Base title="作ったもの | joifup.com" description="IT エンジニア、アラが作ったものの一覧です。" path="/projects" bodyClass="light">
+  <Nav home={false} clock={false} />
+  <section class="plist-page" data-theme="light">
+    <div class="wrap">
+      <div class="shead">
+        <span class="prompt"><b>$</b> ls -l projects/</span>
+        <h1><span class="en">PROJECTS</span>作ったもの</h1>
+      </div>
+      <ol class="plist">
+        {PROJECTS.map((p) => (
+          <li id={p.slug}>
+            <span class={p.live ? "status live" : "status"}><i></i>{p.status}</span>
+            <h2>{p.name}</h2>
+            <p>{p.body}</p>
+            {p.items && <ul class="pnames">{p.items.map((n) => <li>{n}</li>)}</ul>}
+            <ul class="ptech">{p.tech.map((t) => <li>{t}</li>)}</ul>
+            {p.link && <a class="plink" href={p.link.href} target="_blank" rel="noopener">{p.link.label} →</a>}
+          </li>
+        ))}
+      </ol>
+      <div class="pask">
+        <h2>頼みたいことがあれば</h2>
+        <div class="more">
+          <a class="btn" href="/#work"><span>頼めることを見る →</span></a>
+          <a class="btn" href="/#contact"><span>相談する →</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="foot-dark"><Footer /></div>
+  <script>
+    // このページのパスを worker/visit.ts の KNOWN_PATHS に載せておく
+    import "../scripts/visit-beacon.ts";
+  </script>
+</Base>

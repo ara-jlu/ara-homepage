@@ -9,13 +9,16 @@ interface Props {
   interactive?: boolean;
   // false のページ（404）は検索に載せず、canonical と og:url を出さない
   indexable?: boolean;
+  // 演出の無いページで、最初から付けておく body の class（/projects の light など）
+  bodyClass?: string;
 }
 const {
   title = "アラ | joifup.com",
-  description = "AI をフル活用するエンジニア、アラのホーム。話題の AI・IT ニュースの解説と、事務作業を減らす仕組みづくり。",
+  description = "IT エンジニア、アラのサイト。業務の自動化と、ホームページの制作・保守を受け付けています。システムの開発などのご相談もどうぞ。作ったものと書いたものも載せています。",
   path = "/",
   interactive = false,
   indexable = true,
+  bodyClass,
 } = Astro.props;
 const url = new URL(path, "https://joifup.com").href;
 ---
@@ -44,7 +47,7 @@ const url = new URL(path, "https://joifup.com").href;
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <slot name="head" />
 </head>
-<body class={interactive ? "loading" : undefined}>
+<body class={[interactive ? "loading fx" : "", bodyClass ?? ""].filter(Boolean).join(" ") || undefined}>
 <slot />
 </body>
 </html>

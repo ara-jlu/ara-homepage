@@ -15,6 +15,7 @@ let sendImpl: (m: Mail) => Promise<void>;
 function env(over: Partial<Env> = {}): Env {
   return {
     ASSETS: { fetch: async () => new Response("asset", { status: 404 }) },
+    CLICKS: { writeDataPoint: () => {} },
     NOTIFY: {
       send: async (m: unknown) => {
         const { from, to, raw } = m as Mail;
@@ -200,6 +201,12 @@ describe("送るメール", () => {
     for (const line of head) expect(line.length).toBeLessThanOrEqual(998);
     expect(head.filter((l) => /^[ \t]/.test(l)).length).toBeGreaterThan(0);
     for (const line of head) if (!/^[A-Za-z-]+:/.test(line)) expect(line.startsWith(" ")).toBe(true);
+  });
+
+  it("ホームページの相談の種類で送れて、件名にその種類が出る", async () => {
+    const res = await worker.fetch(post({ ...valid, kind: "web" }), env());
+    expect(res.status).toBe(200);
+    expect(subject()).toContain("ホームページの制作・保守のご相談");
   });
 
   it("名前の改行と不可視の文字は件名と本文で取り除く", async () => {

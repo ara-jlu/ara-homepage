@@ -22,6 +22,22 @@ export function errorMessage(code: unknown): string {
   return `${head} X の DM でも受け付けています。`;
 }
 
+type KindRoot = { querySelectorAll(selector: string): ArrayLike<unknown> };
+type KindLink = { dataset: { kind?: string }; addEventListener(type: "click", fn: () => void): void };
+type KindRadio = { value: string; checked: boolean };
+
+// 「開発のご相談 → 問い合わせ」のように、data-kind を持つリンクを押したら、その種類を選んだ状態にする。JS が無いときは #contact に飛ぶだけで、種類は既定のまま。
+export function bindKindLinks(root: KindRoot = document): void {
+  for (const link of Array.from(root.querySelectorAll("a[data-kind]")) as KindLink[]) {
+    link.addEventListener("click", () => {
+      const radios = Array.from(root.querySelectorAll('#contact-form input[name="kind"]')) as KindRadio[];
+      const target = radios.find((r) => r.value === link.dataset.kind);
+      if (!target) return;
+      for (const r of radios) r.checked = r === target;
+    });
+  }
+}
+
 // Turnstile のスクリプトは async で読むので、読み終わるまで待ってから描く。
 // 最初に読むローダーは render の無い仮の window.turnstile を先に置き、本体はその後で読み込まれる。存在だけを見ると render の前に呼んで落ちるので、render が関数になるまで待つ。
 // 読み込みが止められた（広告ブロックなど）ときに見張りを回し続けないよう、limitMs で諦めて null を返す。
@@ -38,6 +54,7 @@ export function whenTurnstile(limitMs = 30_000): Promise<Turnstile | null> {
 }
 
 export function initContactForm(): void {
+  bindKindLinks();
   const form = document.getElementById("contact-form") as HTMLFormElement | null;
   const box = document.getElementById("turnstile");
   const errorEl = document.getElementById("contact-error");

@@ -13,7 +13,7 @@ const TYPES: Record<string, string> = {
 };
 
 /** dir を配る小さな静的なサーバー。"/" は index.html、拡張子の無いパスは .html を探す。 */
-export async function serveDir(dir: string): Promise<{ url: string; close(): Promise<void> }> {
+export async function serveDir(dir: string, headers: Record<string, string> = {}): Promise<{ url: string; close(): Promise<void> }> {
   const server = createServer(async (req, res) => {
     let rel: string;
     try {
@@ -21,15 +21,15 @@ export async function serveDir(dir: string): Promise<{ url: string; close(): Pro
       rel = normalize(path === "/" ? "/index.html" : extname(path) ? path : `${path}.html`);
     } catch {
       // 壊れたパーセントの符号は、例外でサーバーを落とさず 400 を返す
-      res.writeHead(400).end();
+      res.writeHead(400, headers).end();
       return;
     }
     try {
       const body = await readFile(join(dir, rel));
-      res.writeHead(200, { "Content-Type": TYPES[extname(rel)] ?? "application/octet-stream" });
+      res.writeHead(200, { ...headers, "Content-Type": TYPES[extname(rel)] ?? "application/octet-stream" });
       res.end(body);
     } catch {
-      res.writeHead(404).end();
+      res.writeHead(404, headers).end();
     }
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

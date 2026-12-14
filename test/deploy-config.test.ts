@@ -9,6 +9,14 @@ const mainTf = read("infra/main.tf");
 const variablesTf = read("infra/variables.tf");
 
 describe("wrangler の設定", () => {
+  it("Analytics Engine のバインディング CLICKS を持ち、Worker の Env と名前が一致する（食い違うと書き込みが黙って失敗し0件のままになる）", () => {
+    const block = wrangler.match(/"analytics_engine_datasets"\s*:\s*\[([^\]]*)\]/)?.[1];
+    expect(block).toBeDefined();
+    expect(block).toMatch(/"binding"\s*:\s*"CLICKS"/);
+    expect(block).toMatch(/"dataset"\s*:\s*"joifup_site_clicks"/);
+    expect(read("worker/visit.ts")).toMatch(/\bCLICKS\s*:/);
+  });
+
   it("Worker 名が Terraform の既定値と同じ", () => {
     expect(wrangler).toContain('"name": "ara-homepage"');
     expect(variablesTf).toMatch(/default\s*=\s*"ara-homepage"/);

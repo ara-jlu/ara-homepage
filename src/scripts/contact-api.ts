@@ -6,6 +6,7 @@ export const CONTACT_LIMITS = { name: 100, email: 254, message: 4000 } as const;
 
 export const CONTACT_KINDS = {
   automation: "業務の自動化のご相談",
+  web: "ホームページの制作・保守のご相談",
   development: "開発のご依頼",
   other: "その他",
 } as const;

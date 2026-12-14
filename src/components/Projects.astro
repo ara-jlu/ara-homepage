@@ -1,33 +1,28 @@
-<section class="hwrap" id="works" data-theme="dark">
+---
+import { PROJECTS } from "../data/projects";
+const top = Object.fromEntries(PROJECTS.filter((p) => p.top).map((p) => [p.slug, p]));
+const { blog, site, joifup } = top;
+---
+<section class="hwrap" id="projects" data-theme="dark">
   <div class="hpin" id="hpin">
     <div class="hhead">
       <div class="shead reveal" style="margin-bottom:0">
-        <span class="prompt"><b>$</b> ls works/</span>
-        <h2><span class="en">01 — WORKS</span><span class="mask"><span>やっていること</span></span></h2>
+        <span class="prompt"><b>$</b> ls projects/</span>
+        <h2><span class="en">02 — PROJECTS</span><span class="mask"><span>作ったもの</span></span></h2>
       </div>
     </div>
     <div class="htrack" id="htrack">
       <article class="panel" data-n="01">
-        <div class="mock flow-mock" id="mock0">
-          <img class="shot" src="/img/fde.webp" alt="fde.joifup.com のトップページ" loading="lazy"></div>
-        <div>
-          <span class="status live"><i></i>事業 · 受付中</span>
-          <h3>業務の自動化</h3>
-          <p>IT担当がいない会社の事務作業を、仕組みで減らす個人の事業です。お客様の現場に入り込んで、困っている作業を見つけて作るところから、運用まで対応しています。</p>
-          <a class="lnk" href="https://fde.joifup.com" target="_blank" rel="noopener" data-hot>fde.joifup.com →</a>
-        </div>
-      </article>
-      <article class="panel" data-n="02">
         <div class="mock blog-mock" id="mock2">
           <img class="shot" src="/img/blog.webp" alt="blog.joifup.com のトップページ" loading="lazy"></div>
         <div>
-          <span class="status live"><i></i>公開中</span>
-          <h3>Joifup Blog</h3>
-          <p>Notion に書いた記事を、ビルドのときに取り込んで静的なページにするブログ。画像も取り込み時に保存して、Cloudflare Pages から配信しています。</p>
-          <a class="lnk" href="https://blog.joifup.com" target="_blank" rel="noopener" data-hot>blog.joifup.com →</a>
+          <span class="status live"><i></i>{blog.status}</span>
+          <h3>{blog.name}</h3>
+          <p>{blog.body}</p>
+          <a class="lnk" href={blog.link!.href} target="_blank" rel="noopener" data-hot>{blog.link!.label} →</a>
         </div>
       </article>
-      <article class="panel" data-n="03">
+      <article class="panel" data-n="02">
         <div class="mock self" id="mock3">
           <div class="self-grid"></div>
           <div class="self-win">
@@ -41,12 +36,12 @@
           </div>
         </div>
         <div>
-          <span class="status live"><i></i>公開中 · このサイト</span>
-          <h3>joifup.com</h3>
-          <p>いま見ているこのサイトです。ターミナルの演出、遠近の格子と記号の背景、横に流れる展示、スクロールに合わせた切り替えまで、ライブラリを使わずに CSS と JavaScript で作っています。</p>
+          <span class="status live"><i></i>{site.status}</span>
+          <h3>{site.name}</h3>
+          <p>{site.body}</p>
         </div>
       </article>
-      <article class="panel" data-n="04">
+      <article class="panel" data-n="03">
         <div class="mock jf" id="mock1">
           <div class="jf-side">
             <div class="jf-brand">Joifup</div>
@@ -78,20 +73,21 @@
           </div>
         </div>
         <div>
-          <span class="status"><i></i>非公開 · 自分で毎日使っています</span>
-          <h3>Joifup</h3>
-          <p>タスクやメモ、調べたこと、作業の記録を、Markdown のファイルのまま管理するアプリ。ファイルが正本なので、AI のエージェントとも同じ記録を読み書きできます。</p>
+          <span class="status"><i></i>{joifup.status}</span>
+          <h3>{joifup.name}</h3>
+          <p>{joifup.body}</p>
         </div>
       </article>
       <article class="panel end" data-n="">
         <div>
-          <p class="mono" style="color:var(--cream-2)">$ ls works/ | wc -l</p>
-          <h3 style="margin:10px 0">COMING SOON</h3>
-          <p>新しいものができたら、ここに足していきます。</p>
+          <p class="mono" style="color:var(--cream-2)">$ ls projects/ | wc -l</p>
+          <h3 style="margin:10px 0">{PROJECTS.length}</h3>
+          <p>作ったものを、まとめて載せています。</p>
+          <a class="lnk" href="/projects" data-hot>作ったものを全部見る →</a>
         </div>
       </article>
     </div>
     <div class="hbar"><i id="hbar"></i></div>
-    <div class="hcount mono"><span>DRAG BY SCROLLING</span><span id="hnum">01 / 05</span></div>
+    <div class="hcount mono"><span>DRAG BY SCROLLING</span><span id="hnum">01 / 04</span></div>
   </div>
 </section>

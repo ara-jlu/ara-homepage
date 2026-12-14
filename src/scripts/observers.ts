@@ -44,7 +44,7 @@ export function observers(): void {
 }
 
 export function onScroll(): void {
-  const prog = document.getElementById("progress")!, wrap = document.getElementById("works")!, track = document.getElementById("htrack")!, bar = document.getElementById("hbar")!, num = document.getElementById("hnum")!;
+  const prog = document.getElementById("progress")!, wrap = document.getElementById("projects")!, track = document.getElementById("htrack")!, bar = document.getElementById("hbar")!, num = document.getElementById("hnum")!;
   const panels = track.children.length;
   function sizeWrap() {
     if (innerWidth <= 860) {

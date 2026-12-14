@@ -13,4 +13,7 @@ describe("ビルド", () => {
   it("404 のページが出る", () => {
     expect(existsSync(resolve(ROOT, "dist-test/404.html"))).toBe(true);
   });
+  it("/projects のページが出る", () => {
+    expect(existsSync(resolve(ROOT, "dist-test/projects.html"))).toBe(true);
+  });
 });

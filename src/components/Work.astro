@@ -1,0 +1,25 @@
+---
+import { WORK } from "../data/projects";
+---
+<section id="work" data-theme="light">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="prompt"><b>$</b> ls work/</span>
+      <h2><span class="en">01 — WORK</span><span class="mask"><span>頼めること</span></span></h2>
+    </div>
+    <div class="svc">
+      {WORK.map((w, i) => (
+        <a class={`card tilt reveal d${i + 1}`} href={w.link.href} target="_blank" rel="noopener" data-hot>
+          <span class="glow"></span>
+          <span class="wshot"><img src={w.image.src} alt={w.image.alt} loading="lazy" width="3268" height="1860"></span>
+          <span class="tag"><i style="background:var(--green)"></i>{w.status}</span>
+          <h3>{w.name}</h3>
+          <p class="for">{w.target}</p>
+          <p>{w.body}</p>
+          <span class="go">{w.link.label} <b>→</b></span>
+        </a>
+      ))}
+    </div>
+    <p class="wnote reveal d3">ほかにも、システムの開発などのご相談を受け付けています。<a href="#contact" data-kind="development" data-hot>相談する →</a></p>
+  </div>
+</section>
