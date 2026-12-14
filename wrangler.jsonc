@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ara-homepage",
   "compatibility_date": "2026-11-20",
-  // /api/contact を受ける Worker。静的なアセットの配信は Worker を通さない（通すと _headers が付かなくなる）。
+  // /api/*（問い合わせの /api/contact と、名刺から来た数の /api/v）を受ける Worker。静的なアセットの配信は Worker を通さない（通すと _headers が付かなくなる）。
   "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
@@ -10,6 +10,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  // 名刺の QR から来た数（~/Joifup/notes/document/054-joifup-site-as-card-landing-design.md 8.）。データセットは最初の書き込みで作られる。バインディングは wrangler が持ち、infra/main.tf には書かない。
+  "analytics_engine_datasets": [{ "binding": "CLICKS", "dataset": "joifup_site_clicks" }],
   // 宛先を書かず、Email Routing で確認済みの宛先なら送れる形にする。宛先は秘密 NOTIFY_TO（~/Joifup/notes/document/044-joifup-site-build-spec.md の 2026-12-04 の追記、fde の notes/document/172-contact-to-cloudflare-email-sending-spec 判断1）。
   "send_email": [{ "name": "NOTIFY" }],
   // observability は wrangler が deploy のたびに書き直すので、ここと infra/main.tf に同じ値を書く（食い違うと terraform plan に差分が出続ける）。

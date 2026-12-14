@@ -15,6 +15,7 @@ let sendImpl: (m: Mail) => Promise<void>;
 function env(over: Partial<Env> = {}): Env {
   return {
     ASSETS: { fetch: async () => new Response("asset", { status: 404 }) },
+    CLICKS: { writeDataPoint: () => {} },
     NOTIFY: {
       send: async (m: unknown) => {
         const { from, to, raw } = m as Mail;
