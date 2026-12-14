@@ -47,7 +47,7 @@ export const WORK: readonly WorkCard[] = [
     name: "ホームページ制作と保守",
     status: "受付中",
     target: "サイトが無い・古いお店や会社へ",
-    body: "所沢を拠点に、制作から公開後の更新と手直しまで、ひとりで受けています。作ったエンジニアが、公開した後の相談もそのまま受けます。",
+    body: "所沢を拠点に、制作から公開後の更新と手直しまで、ひとりで受けています。作った本人が、公開したあとのご相談もそのまま受けます。",
     link: WEB,
   },
 ];
@@ -58,7 +58,7 @@ export const PROJECTS: readonly Project[] = [
     name: "業務の自動化",
     status: "受付中",
     live: true,
-    body: "IT 担当がいない会社の事務作業を、仕組みで減らす個人の事業です。窓口のサイトも自分で作り、業種ごとの事例のページを載せています。",
+    body: "IT 担当がいない会社の事務作業を、仕組みで減らす個人の事業です。窓口のサイトも自分で作り、業種ごとのサンプルのページを載せています。",
     tech: ["Astro", "TypeScript", "Cloudflare Workers"],
     link: FDE,
     top: false,

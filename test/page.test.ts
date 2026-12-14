@@ -226,7 +226,7 @@ describe("/projects", () => {
 
   it("title・説明文・canonical がある", () => {
     expect(norm(page.querySelector("title")!.text)).toBe("作ったもの | joifup.com");
-    expect(meta("description")).toBe("IT エンジニア、アラが作ったものの一覧。受付中の事業、公開中のサイト、自分で使っているアプリ、公開を終えた Chrome 拡張まで。");
+    expect(meta("description")).toBe("IT エンジニア、アラが作ったものの一覧です。");
     expect(page.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://joifup.com/projects");
   });
 
