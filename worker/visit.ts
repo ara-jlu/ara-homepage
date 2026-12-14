@@ -11,6 +11,7 @@ export interface VisitEnv {
 
 const MAX_BODY = 1024;
 // 誰でも直接 POST できるので、パスは自分のページの値だけを残し、任意の文字列をデータセットに入れない。~/Joifup/notes/document/054-joifup-site-as-card-landing-design.md 8.
+// visit-beacon.ts を読み込むページ（src/pages の index.astro と projects.astro）をすべて載せる。載せ忘れたページの訪問は other として記録される。
 const KNOWN_PATHS = new Set(["/", "/projects"]);
 
 // 計測の失敗も入力の誤りも、送った側に見せる理由が無いので、いつも 204 を返す。
