@@ -106,10 +106,10 @@ describe("頼めることと作ったもの", () => {
     expect(a.getAttribute("href")).toBe("#contact");
   });
 
-  it("PROJECTS は3枚と「全部見る」で、全部見るは /projects へ", () => {
-    expect(built.querySelectorAll("#projects #htrack > .panel").filter((p) => !p.classList.contains("end")).map((p) => norm(p.querySelector("h3")!.text))).toEqual(["Joifup Blog", "joifup.com", "Joifup"]);
-    expect(built.querySelector("#projects .panel.end a")!.getAttribute("href")).toBe("/projects");
-    expect(norm(built.querySelector("#hnum")!.text)).toBe("01 / 04");
+  it("PROJECTS は3枚だけで、「全部見る」は見出しの横の小さなリンクで /projects へ", () => {
+    expect(built.querySelectorAll("#projects #htrack > .panel").map((p) => norm(p.querySelector("h3")!.text))).toEqual(["Joifup Blog", "joifup.com", "Joifup"]);
+    expect(built.querySelector("#projects .shead a.idx")!.getAttribute("href")).toBe("/projects");
+    expect(norm(built.querySelector("#hnum")!.text)).toBe("01 / 03");
   });
 
   it("ナビは work・projects・writing・about・contact で、ロゴはページの先頭へ", () => {
