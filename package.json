@@ -12,7 +12,8 @@
     "test": "vitest run",
     "typecheck": "astro check",
     "deploy": "wrangler deploy",
-    "og": "node scripts/og.mjs"
+    "og": "node scripts/og.mjs",
+    "clicks": "node scripts/clicks.ts"
   },
   "dependencies": {
     "astro": "^7.4.13",
