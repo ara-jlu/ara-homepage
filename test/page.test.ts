@@ -212,3 +212,54 @@ describe("404", () => {
     expect(page.querySelector('meta[property="og:url"]')).toBeNull();
   });
 });
+
+describe("/projects", () => {
+  const page = parse(read("dist-test/projects.html"));
+  const meta = (p: string) => page.querySelector(`meta[property="${p}"], meta[name="${p}"]`)?.getAttribute("content");
+
+  it("6件をこの順で並べる", () => {
+    expect(page.querySelectorAll(".plist > li h2").map((h) => norm(h.text))).toEqual(["業務の自動化", "ホームページ制作と保守", "Joifup Blog", "joifup.com", "Joifup", "Chrome 拡張（7本）"]);
+  });
+
+  it("title・説明文・canonical がある", () => {
+    expect(norm(page.querySelector("title")!.text)).toBe("作ったもの | joifup.com");
+    expect(meta("description")).toBe("IT エンジニア、アラが作ったものの一覧。受付中の事業、公開中のサイト、自分で使っているアプリ、公開を終えた Chrome 拡張まで。");
+    expect(page.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://joifup.com/projects");
+  });
+
+  it("h1 はちょうど1つ", () => {
+    expect(page.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  it("Chrome 拡張の項目は外へのリンクを持たず、7本の名前を並べる", () => {
+    const ext = page.querySelector("#extensions")!;
+    expect(ext.querySelectorAll("a")).toHaveLength(0);
+    expect(ext.querySelectorAll(".pnames li")).toHaveLength(7);
+  });
+
+  it("ロゴはトップへ、ナビはトップの節へ向き、時計を出さない", () => {
+    expect(page.querySelector(".nav .logo")!.getAttribute("href")).toBe("/");
+    expect(page.querySelectorAll(".nav ul a").map((a) => a.getAttribute("href"))).toEqual(["/#work", "/#projects", "/#writing", "/#about", "/#contact"]);
+    expect(page.querySelector("#clock")).toBeNull();
+  });
+
+  it("末尾に、頼めることと問い合わせへの導線がある", () => {
+    expect(page.querySelectorAll(".pask a").map((a) => a.getAttribute("href"))).toEqual(["/#work", "/#contact"]);
+  });
+
+  it("最初から明るい地で、演出の印と読み込みの幕を持たない", () => {
+    const body = page.querySelector("body")!;
+    expect(body.classList.contains("light")).toBe(true);
+    expect(body.classList.contains("fx")).toBe(false);
+    expect(body.classList.contains("loading")).toBe(false);
+  });
+});
+
+describe("本名を出さない", () => {
+  // 守るのはリポジトリに書いた文言だけ。本番で取り込むブログのフィードはテストではフィクスチャなので対象の外（設計書 6.）。
+  it("どのページの出力にも本名が無い", () => {
+    for (const f of readdirSync(resolve(ROOT, "dist-test")).filter((n) => n.endsWith(".html"))) {
+      expect(read(`dist-test/${f}`), f).not.toMatch(/新井|大己|daiki|arai/i);
+    }
+  });
+});

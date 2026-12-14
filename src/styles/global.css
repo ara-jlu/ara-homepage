@@ -390,3 +390,21 @@ html:not(.js) .hbar,html:not(.js) .hcount{display:none}
 /* 幕が出たまま止まらないよう、本体が起動しないまま3秒たったら CSS だけで必ず消す（起動した後の幕は本体が上げる。遅れて起動した幕を途中で切らない） */
 html.js:not([data-ready]) #boot{animation:boot-failsafe 0s linear 3s forwards}
 @keyframes boot-failsafe{to{visibility:hidden;pointer-events:none}}
+
+/* ---------- /projects ---------- */
+.shead h1{font-size:clamp(30px,4.4vw,54px);font-weight:900;letter-spacing:-.01em;line-height:1.05}
+.shead h1 .en{display:block;font-family:var(--mono);font-size:.32em;font-weight:500;color:var(--amber);letter-spacing:.12em;margin-bottom:10px}
+.plist{list-style:none;display:grid;gap:18px;margin-top:clamp(36px,5vw,64px)}
+.plist>li{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,36px)}
+.plist h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.3;margin:14px 0 10px}
+.plist p{color:var(--ink-2);font-size:15px}
+.pnames,.ptech{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-family:var(--mono);font-size:12px}
+.pnames li{color:var(--ink)}
+.pnames li:not(:last-child)::after{content:"·";margin-left:8px;color:var(--muted)}
+.ptech li{color:var(--ink-2);background:var(--soft);border-radius:999px;padding:3px 11px}
+.plink{display:inline-block;margin-top:18px;font-family:var(--mono);font-size:13px;color:var(--ink);border-bottom:1px solid currentColor}
+.pask{margin-top:clamp(56px,7vw,96px)}
+.pask h2{font-size:clamp(20px,2.4vw,26px);font-weight:900}
+.pask .btn{color:var(--ink)}
+/* フッターは暗い地の色で作ってあり、明るい地では読めない（設計書 4.）ので、/projects でも暗い地に置く */
+.foot-dark{background:var(--term);color:var(--cream)}

@@ -222,6 +222,15 @@ describe("横のはみ出しとスクロール", () => {
     });
   }
 
+  for (const width of [360, 390, 430]) {
+    it(`/projects もスマホの幅 ${width} で画面の幅を超えない`, async () => {
+      const page = await open({ mobile: true, width, height: 844, path: "/projects" });
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => window.innerWidth)).toBe(width);
+    });
+  }
+
   it("PC の幅で、作ったものの展示が画面の上に止まって横に送られる", async () => {
     const page = await open({ width: 1440 });
     await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
@@ -264,6 +273,13 @@ describe("カーソル", () => {
   it("演出の無いページ（404）では本来のカーソルが出る", async () => {
     const page = await open({ path: "/404" });
     expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("none");
+  });
+
+  it("/projects では本来のカーソルが出て、例外を投げない", async () => {
+    const page = await open({ path: "/projects" });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("none");
+    expect(errors.map((e) => e.message)).toEqual([]);
   });
 
   it("動きを減らす設定では、描くカーソルが出ないので本来のカーソルが出る", async () => {

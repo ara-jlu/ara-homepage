@@ -2,8 +2,10 @@
 interface Props {
   // トップのときは節へのリンク、ほかのページではトップの節へのリンクにする
   home?: boolean;
+  // false のページでは時計を出さない（時計を動かすのは main.ts の clock() だけで、main.ts を読まないページでは止まった表示になる）
+  clock?: boolean;
 }
-const { home = true } = Astro.props;
+const { home = true, clock = true } = Astro.props;
 const base = home ? "" : "/";
 ---
 <nav class="nav">
@@ -15,5 +17,5 @@ const base = home ? "" : "/";
     <li><a href={`${base}#about`} data-hot>about</a></li>
     <li><a href={`${base}#contact`} data-hot>contact</a></li>
   </ul>
-  <span class="clock" id="clock">TOKYO 00:00:00</span>
+  {clock && <span class="clock" id="clock">TOKYO 00:00:00</span>}
 </nav>
