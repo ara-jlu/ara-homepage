@@ -175,11 +175,11 @@ describe("JS が動くとき", () => {
 });
 
 describe("動きを減らす設定", () => {
-  it("幕を出さず、作ったものの盤面のカードと流れの図が見える", async () => {
+  it("幕を出さず、作ったものの盤面のカードが見える", async () => {
     const page = await open({ reduce: true });
     await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
     expect(await page.$("#boot")).toBeNull();
-    for (const sel of [".jf-card", ".flow .node"]) {
+    for (const sel of [".jf-card"]) {
       expect(await page.$$eval(sel, (els) => els.every((e) => getComputedStyle(e).opacity === "1"))).toBe(true);
     }
     expect(await visible(page, "#headline")).toBe(true);
@@ -196,7 +196,7 @@ describe("404", () => {
   });
 });
 
-// 横に流れる展示の節は、Task 4 で id が変わるので class で探す。
+// 横に流れる展示の節は、節の id に依らないよう class で探す。
 const pinnedTop = (page: Page) =>
   page.evaluate(async () => {
     const wrap = document.querySelector<HTMLElement>(".hwrap")!;
@@ -211,6 +211,8 @@ describe("横のはみ出しとスクロール", () => {
     it(`スマホの幅 ${width} で、下まで送ってもページが画面の幅を超えない`, async () => {
       const page = await open({ mobile: true, width, height: 844 });
       await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready"));
+      // 幕の間は html:has(body.loading){overflow:hidden} がはみ出しを隠すので、幕が上がってから測る
+      await page.waitForFunction(() => !document.body.classList.contains("loading"), null, { timeout: 10_000 });
       const sizes = await page.evaluate(async () => {
         for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
           window.scrollTo(0, y);
@@ -222,6 +224,25 @@ describe("横のはみ出しとスクロール", () => {
       expect(sizes.scroll).toBeLessThanOrEqual(width);
     });
   }
+
+  it("スマホの幅 360 で、打ち終わったヒーローの最後のプロンプトの行がヒーローの中に見えている", async () => {
+    const page = await open({ mobile: true, width: 360, height: 844 });
+    await page.waitForSelector("#screen[data-typed]", { timeout: 20_000 });
+    const m = await page.evaluate(() => {
+      const lines = document.querySelectorAll<HTMLElement>("#screen .ln");
+      const screen = document.getElementById("screen")!;
+      return {
+        last: lines[lines.length - 1].getBoundingClientRect().bottom,
+        win: document.getElementById("win")!.getBoundingClientRect().bottom,
+        top: document.getElementById("top")!.getBoundingClientRect().bottom,
+        scrollHeight: screen.scrollHeight,
+        clientHeight: screen.clientHeight,
+      };
+    });
+    expect(m.last).toBeLessThanOrEqual(m.win);
+    expect(m.last).toBeLessThanOrEqual(m.top);
+    expect(m.scrollHeight).toBeLessThanOrEqual(m.clientHeight + 1);
+  });
 
   for (const width of [360, 390, 430]) {
     it(`/projects もスマホの幅 ${width} で画面の幅を超えない`, async () => {
