@@ -60,8 +60,10 @@ describe("POST /api/v", () => {
     NOTIFY: { send: async () => {} },
     CLICKS: { writeDataPoint: write },
   });
-  const req = (body: string, method = "POST", cf?: { country: string }) => {
-    const r = new Request("https://joifup.com/api/v", { method, body: method === "POST" ? body : undefined, headers: { "Content-Type": "text/plain;charset=UTF-8" } });
+  const req = (body: string, method = "POST", cf?: { country: string }, origin?: string) => {
+    const headers: Record<string, string> = { "Content-Type": "text/plain;charset=UTF-8" };
+    if (origin) headers.Origin = origin;
+    const r = new Request("https://joifup.com/api/v", { method, body: method === "POST" ? body : undefined, headers });
     if (cf) Object.defineProperty(r, "cf", { value: cf });
     return r;
   };
@@ -81,12 +83,22 @@ describe("POST /api/v", () => {
     expect(points).toEqual([{ indexes: ["card"], blobs: ["view", "/projects", ""] }]);
   });
 
-  it("パスは / で始まるものだけで、制御文字を除き、200文字に丸める", async () => {
-    await worker.fetch(req(JSON.stringify({ r: "card", path: "/a\u0000b" + "x".repeat(300) })), env());
-    const path = points[0].blobs![1];
-    expect(path.startsWith("/ab")).toBe(true);
-    expect(path).not.toMatch(/\u0000/);
-    expect(path.length).toBe(200);
+  it("知っているページだけをそのまま書き、それ以外は other にする", async () => {
+    for (const path of ["/projects", "/a\u0000b" + "x".repeat(300), "/?token=secret"]) {
+      await worker.fetch(req(JSON.stringify({ r: "card", path })), env());
+    }
+    expect(points.map((p) => p.blobs![1])).toEqual(["/projects", "other", "other"]);
+  });
+
+  it("別のサイトから来た送信は書かずに 204", async () => {
+    const res = await worker.fetch(req(JSON.stringify({ r: "card", path: "/" }), "POST", undefined, "https://evil.example"), env());
+    expect(res.status).toBe(204);
+    expect(points).toEqual([]);
+  });
+
+  it("同じサイトの Origin なら書く", async () => {
+    await worker.fetch(req(JSON.stringify({ r: "card", path: "/" }), "POST", undefined, "https://joifup.com"), env());
+    expect(points).toHaveLength(1);
   });
 
   it.each([
