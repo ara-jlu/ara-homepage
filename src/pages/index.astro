@@ -29,4 +29,9 @@ import Footer from "../components/Footer.astro";
     // このページのパスを worker/visit.ts の KNOWN_PATHS に載せておく
     import "../scripts/visit-beacon.ts";
   </script>
+  <script>
+    // 演出の main.ts とは別のスクリプトにして、演出が失敗しても一覧を更新できるようにする。
+    import { writingLive } from "../scripts/writing-live.ts";
+    writingLive();
+  </script>
 </Base>

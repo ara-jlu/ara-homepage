@@ -14,7 +14,7 @@
 | `src/layouts/` | 全ページに共通の `<head>` |
 | `src/styles/` | CSS |
 | `src/scripts/` | ブラウザで動くスクリプト（読み込みの演出、ヒーローの打鍵、問い合わせのフォームなど） |
-| `src/lib/writing-feed.ts` | 「最近書いたもの」の一覧をビルドのときに作る処理 |
+| `src/lib/writing-feed.ts`・`writing-rules.ts` | 「最近書いたもの」の一覧をビルドのときに作る処理と、ブラウザと共有する規則 |
 | `worker/` | `/api/contact` を受ける Worker |
 | `infra/` | Worker とカスタムドメインを作る Terraform |
 | `scripts/og.mjs` | OGP の画像（`public/og.png`）を作り直すスクリプト。`npm run og` で動きます |
@@ -24,6 +24,8 @@
 ### 「最近書いたもの」の一覧
 
 ビルドのときに、別のリポジトリで管理しているブログのフィード <https://blog.joifup.com/rss.xml> を読んで作ります。フィードが取れないときは一覧を出さずに、ビルドはそのまま続けます。
+
+ブラウザでも、この節が画面に近づいたときに同じフィードを読み直し、新しい記事があれば一覧を置き換えます（`src/scripts/writing-live.ts`。規則はビルドと共通の `src/lib/writing-rules.ts`）。取れなければビルドの一覧のままです。そのため CSP の `connect-src` に `https://blog.joifup.com` を入れています。フィード側には `https://joifup.com` への CORS が要ります。
 
 ## ライセンス
 
