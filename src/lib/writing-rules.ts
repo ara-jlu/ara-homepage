@@ -41,6 +41,11 @@ export function selectItems(raw: readonly RawEntry[]): WritingItem[] {
     .map(({ title, url, time }) => ({ title, url, date: formatJstDate(time) }));
 }
 
+// DTD（DOCTYPE・ENTITY）を持つフィードは読まない。エンティティの展開で本文が膨らむ攻撃と、見た目と中身が違うフィードを避ける。RSS には要らない。
+export function hasDtd(xml: string): boolean {
+  return /<!(?:DOCTYPE|ENTITY)/i.test(xml);
+}
+
 export function sameItems(a: readonly WritingItem[], b: readonly WritingItem[]): boolean {
   return a.length === b.length && a.every((x, i) => x.title === b[i].title && x.url === b[i].url && x.date === b[i].date);
 }

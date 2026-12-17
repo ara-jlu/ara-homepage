@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LIMIT, formatJstDate, readCapped, selectItems, sameItems } from "../src/lib/writing-rules";
+import { LIMIT, hasDtd, formatJstDate, readCapped, selectItems, sameItems } from "../src/lib/writing-rules";
 
 const ok = (title: string, link: string, pubDate: string) => ({ title, link, pubDate });
 const D = "Tue, 17 Nov 2026 00:00:00 +0900";
@@ -72,5 +72,14 @@ describe("readCapped", () => {
     expect(await readCapped(new Response("あいう"), 100)).toBe("あいう");
     expect(await readCapped(new Response("x".repeat(11)), 10)).toBeNull();
     expect(await readCapped(new Response("x", { headers: { "content-length": "11" } }), 10)).toBeNull();
+  });
+});
+
+describe("hasDtd", () => {
+  it("DOCTYPE・ENTITY の宣言を見つける", () => {
+    expect(hasDtd('<?xml version="1.0"?><!DOCTYPE rss><rss/>')).toBe(true);
+    expect(hasDtd("<!doctype rss><rss/>")).toBe(true);
+    expect(hasDtd('<rss><!ENTITY x "y"></rss>')).toBe(true);
+    expect(hasDtd('<rss><channel><title>DOCTYPE の話</title></channel></rss>')).toBe(false);
   });
 });

@@ -43,12 +43,21 @@ type Feed = { status?: number; body?: string; abort?: boolean };
 async function open(base: Site, feed: Feed, size = { width: 1280, height: 800 }) {
   const ctx = await browser.newContext({ viewport: size, reducedMotion: "reduce" });
   contexts.push(ctx);
+  // credentials: "omit" が外れたら Cookie が付くように、blog のオリジンに Cookie を仕込んでおく
+  await ctx.addCookies([{ name: "seed", value: "1", domain: "blog.joifup.com", path: "/", secure: true, sameSite: "None" }]);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e));
   const requests: { credentials: string | null; origin: string | null }[] = [];
+  // 既定の credentials（same-origin）でもクロスオリジンには Cookie が付かないので、Cookie だけでは省略を検出できない。fetch に渡された値を直接記録する。
+  await page.addInitScript(() => {
+    const w = window as unknown as { __creds: unknown[] };
+    w.__creds = [];
+    const orig = window.fetch.bind(window);
+    window.fetch = (input, init) => (w.__creds.push(init?.credentials ?? null), orig(input, init));
+  });
   await page.route(/^https:\/\//, (r) => r.abort());
   await page.route("https://blog.joifup.com/rss.xml", async (r) => {
-    const h = r.request().headers();
+    const h = await r.request().allHeaders();
     requests.push({ credentials: h["cookie"] ?? null, origin: h["origin"] ?? null });
     if (feed.abort) return r.abort();
     await r.fulfill({ status: feed.status ?? 200, contentType: "application/rss+xml", headers: { "access-control-allow-origin": base.url }, body: feed.body ?? "" });
@@ -76,6 +85,8 @@ describe("最近書いたもの（ブラウザでの更新）", () => {
     expect(after[0]).toBe(before[0].replace("https://blog.joifup.com/qa", "https://blog.joifup.com/new").replace("Q&amp;A の記事", "新しい記事").replace("2026-11-17", "2026-11-23"));
     expect(requests).toHaveLength(1);
     expect(requests[0].credentials).toBeNull();
+    expect(await page.evaluate(() => (window as unknown as { __creds: unknown[] }).__creds)).toEqual(["omit"]);
+    expect(requests[0].origin).toBe(site.url);
     expect(errors).toEqual([]);
   });
 
@@ -120,6 +131,32 @@ describe("最近書いたもの（ブラウザでの更新）", () => {
     expect(errors).toEqual([]);
   });
 
+  it("接頭辞つきの要素（atom:link・dc:title）は読まない", async () => {
+    const xml = `<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><item><dc:title>偽の題</dc:title><atom:link>https://blog.joifup.com/atom</atom:link><pubDate>Mon, 23 Nov 2026 00:00:00 +0900</pubDate></item><item><title>本物</title><link>https://blog.joifup.com/real</link><atom:link>https://blog.joifup.com/atom2</atom:link><dc:title>別の題</dc:title><pubDate>Mon, 23 Nov 2026 00:00:00 +0900</pubDate></item></channel></rss>`;
+    const { page } = await open(nofeed, { body: xml });
+    await scrollToWriting(page);
+    await page.waitForSelector("#writing .log a");
+    expect(await rows(page)).toEqual([{ href: "https://blog.joifup.com/real", tt: "本物", date: "2026-11-23" }]);
+  });
+
+  it("DOCTYPE や ENTITY を含むフィードは無視する", async () => {
+    const body = `<?xml version="1.0"?><!DOCTYPE rss [<!ENTITY x "展開">]><rss version="2.0"><channel>${NEW.replace("新しい記事", "&x;")}</channel></rss>`;
+    const { page, requests } = await open(nofeed, { body });
+    await scrollToWriting(page);
+    await expect.poll(() => requests.length).toBe(1);
+    await settle(page);
+    expect(await page.$("#writing .log")).toBeNull();
+  });
+
+  it("有効な項目が表示中より少ないフィードでは置き換えない（一部が壊れたフィード）", async () => {
+    const { page, requests } = await open(site, { body: rss(NEW + item("x", "https://evil.example/x", "Mon, 23 Nov 2026 00:00:00 +0900")) });
+    const before = await html(page);
+    await scrollToWriting(page);
+    await expect.poll(() => requests.length).toBe(1);
+    await settle(page);
+    expect(await html(page)).toEqual(before);
+  });
+
   it("敵対的なフィードでも、blog の正しい項目だけを、文字として入れる", async () => {
     const hostile = rss(
       item("&lt;img src=x onerror=&quot;window.__pwned=1&quot;&gt;", "https://blog.joifup.com/xss", "Tue, 24 Nov 2026 00:00:00 +0900") +
@@ -150,7 +187,7 @@ describe("最近書いたもの（ブラウザでの更新）", () => {
     contexts.push(ctx);
     const page = await ctx.newPage();
     await page.route(/^https:\/\//, (r) => r.abort());
-    await page.route("https://blog.joifup.com/rss.xml", (r) => r.fulfill({ status: 200, contentType: "application/rss+xml", headers: { "access-control-allow-origin": site.url }, body: rss(NEW) }));
+    await page.route("https://blog.joifup.com/rss.xml", (r) => r.fulfill({ status: 200, contentType: "application/rss+xml", headers: { "access-control-allow-origin": site.url }, body: rss(NEW + item("b", "https://blog.joifup.com/b", "Sun, 22 Nov 2026 00:00:00 +0900") + item("c", "https://blog.joifup.com/c", "Sat, 21 Nov 2026 00:00:00 +0900")) }));
     await page.goto(site.url + "/");
     // 読み込みの幕が外れるまでは、幕がポインターを受ける
     await page.waitForFunction(() => document.documentElement.hasAttribute("data-ready") && document.getElementById("boot") === null, null, { timeout: 20_000 });

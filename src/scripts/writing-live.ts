@@ -1,12 +1,13 @@
 // 「最近書いたもの」を、ブラウザでもう一度 blog のフィードから作り直す。記事を公開してもサイトを作り直さないため。
 // 失敗したときは何もせず、ビルドで作った一覧をそのまま残す。
-import { MAX_BYTES, readCapped, sameItems, selectItems, type RawEntry, type WritingItem } from "../lib/writing-rules";
+import { MAX_BYTES, hasDtd, readCapped, sameItems, selectItems, type RawEntry, type WritingItem } from "../lib/writing-rules";
 
 const FEED_URL = "https://blog.joifup.com/rss.xml";
 const TIMEOUT_MS = 8_000;
 
 function childText(parent: Element, name: string): string | null {
-  for (const child of parent.children) if (child.localName === name) return child.textContent;
+  // atom:link や dc:title など、接頭辞・名前空間つきの要素は拾わない
+  for (const child of parent.children) if (child.localName === name && child.prefix === null && child.namespaceURI === null) return child.textContent;
   return null;
 }
 
@@ -21,7 +22,7 @@ export function entriesFromDocument(doc: Document): RawEntry[] {
     .map((el) => ({ title: childText(el, "title"), link: childText(el, "link"), pubDate: childText(el, "pubDate") }));
 }
 
-// ビルド時の Writing.astro の <a> と同じ作り。マークアップを変えるときは両方を直す（test/browser.test.ts が一致を確かめる）。
+// ビルド時の Writing.astro の <a> と同じ作り。マークアップを変えるときは両方を直す（test/writing-live.test.ts が、ビルドの行と一致することを確かめる）。
 function row(item: WritingItem): HTMLAnchorElement {
   const a = document.createElement("a");
   a.href = item.url;
@@ -54,7 +55,9 @@ function shown(log: Element | null): WritingItem[] {
 
 export function render(section: Element, items: WritingItem[]): boolean {
   let log = section.querySelector(".log");
-  if (items.length === 0 || sameItems(shown(log), items)) return false;
+  const current = shown(log);
+  // 一部だけ壊れたフィードで一覧が縮まないよう、表示中より少ない結果では置き換えない。何も出ていないときは1件で足りる。
+  if (items.length === 0 || items.length < current.length || sameItems(current, items)) return false;
   if (log === null) {
     // ビルドで項目が取れず一覧の箱が無かったとき。observers() は読み込み時にある .reveal だけを見るので、後から作る箱は最初から表示した状態にする。
     log = document.createElement("div");
@@ -73,6 +76,7 @@ async function refresh(section: Element): Promise<void> {
   if (!res.ok) return;
   const text = await readCapped(res, MAX_BYTES);
   if (text === null) return;
+  if (hasDtd(text)) return;
   const items = selectItems(entriesFromDocument(new DOMParser().parseFromString(text, "application/xml")));
   render(section, items);
 }

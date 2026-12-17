@@ -2,7 +2,7 @@
 // 取れなくてもビルドは止めない。代わりに件数と理由を報告のファイルに書き、デプロイの通知で気づけるようにする。
 import { writeFileSync } from "node:fs";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
-import { readCapped, selectItems, type RawEntry, type WritingItem } from "./writing-rules";
+import { hasDtd, readCapped, selectItems, type RawEntry, type WritingItem } from "./writing-rules";
 
 export type { WritingItem };
 export type WritingResult = { items: WritingItem[]; reason: string | null };
@@ -11,7 +11,7 @@ const DEFAULT_FEED_URL = "https://blog.joifup.com/rss.xml";
 const TIMEOUT_MS = 10_000;
 
 export function parseFeed(xml: string): WritingItem[] {
-  if (XMLValidator.validate(xml) !== true) throw new Error("invalid xml");
+  if (hasDtd(xml) || XMLValidator.validate(xml) !== true) throw new Error("invalid xml");
   const parser = new XMLParser({ ignoreAttributes: true, parseTagValue: false, isArray: (name) => name === "item" });
   const doc = parser.parse(xml) as { rss?: { channel?: { item?: unknown[] } } };
   const raw = doc.rss?.channel?.item ?? [];
