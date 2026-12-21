@@ -22,8 +22,7 @@ export function cursor(): void {
     r.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
     requestAnimationFrame(f);
   })();
-  document.querySelectorAll("[data-hot]").forEach((el) => {
-    el.addEventListener("pointerenter", () => r.classList.add("hot"));
-    el.addEventListener("pointerleave", () => r.classList.remove("hot"));
-  });
+  // 後から足された要素（writing-live.ts が作る一覧）にも効くよう、要素ごとではなく文書で受ける。
+  document.addEventListener("pointerover", (e) => r.classList.toggle("hot", e.target instanceof Element && e.target.closest("[data-hot]") !== null));
+  document.documentElement.addEventListener("pointerleave", () => r.classList.remove("hot"));
 }
